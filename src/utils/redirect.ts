@@ -12,6 +12,23 @@ export function safeRedirect(target: string | null): string {
   return target;
 }
 
+/** Принимает настроенный HTTP(S)-адрес, отличный от главной приложения. */
+export function configuredWelcomeUrl(value: string | undefined, appOrigin: string): string | null {
+  if (!value) return null;
+
+  try {
+    const url = new URL(value);
+    const isHttp = url.protocol === 'https:' || url.protocol === 'http:';
+    const isAppRoot = url.origin === appOrigin && url.pathname === '/';
+    if (isHttp && !isAppRoot && !url.username && !url.password) {
+      return url.href;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function loginPathFor(currentPath: string): string {
   return `/login?redirect=${encodeURIComponent(currentPath)}`;
 }
